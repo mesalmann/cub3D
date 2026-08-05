@@ -11,6 +11,14 @@
 #ifndef CUB3D_STRUCTS_H
 # define CUB3D_STRUCTS_H
 
+# include "../minilibx_mms/mlx.h"
+# include <stdlib.h>
+# include <stdio.h>
+
+# define WIN_WIDTH 1200
+# define WIN_HEIGHT 800
+# define WIN_TITLE "Cub Seker"
+
 /*
 ** ============================================================================
 ** DIRECTION
