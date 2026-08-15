@@ -1,0 +1,10 @@
+NO ./game_assets/marshmallow_64.xpm
+SO ./game_assets/chocolate_arcade.xpm
+WE ./game_assets/west_wall.xpm
+EA ./game_assets/east_wall.xpm
+F 120,80,40
+C 220,200,255
+
+11111
+10N01
+111
