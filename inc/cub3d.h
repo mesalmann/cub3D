@@ -227,4 +227,9 @@ typedef struct s_cub
 	t_color		ceiling_color;
 }	t_cub;
 
+void	init_ray(t_ray *ray, t_player *player, int x);
+void	init_dda(t_ray *ray, t_player *player);
+int		is_wall(t_map *map, int x, int y);
+void	perform_dda(t_ray *ray, t_map *map);
+
 #endif

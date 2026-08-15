@@ -2,9 +2,9 @@
 
 int cub_init(t_cub *cub)
 {
-    if(mlx_sys_init(cub))
-        return(1);
-    if(image_init(cub))
+    if (mlx_sys_init(cub))
+        return (1);
+    if (image_init(cub))
         return (1);
     return (0);
 }
