@@ -1,32 +1,18 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*   cub3d_structs.h                                                         */
-/*   Data structures for the cub3D raycasting engine.                       */
-/*   This is a starting skeleton, not a finished header: field names,       */
-/*   groupings and comments are meant to be understood, questioned and      */
-/*   adapted while you write the actual implementation.                     */
-/*                                                                            */
-/* ************************************************************************** */
+#ifndef CUB3D_H
+# define CUB3D_H
 
-#ifndef CUB3D_STRUCTS_H
-# define CUB3D_STRUCTS_H
-
-# include "../minilibx_mms/mlx.h"
-# include <stdlib.h>
+# include <fcntl.h>
+# include <stddef.h>
 # include <stdio.h>
+# include <stdlib.h>
+# include <unistd.h>
+# include "libft.h"
+# include "../minilibx_mms/mlx.h"
 
 # define WIN_WIDTH 1200
 # define WIN_HEIGHT 800
 # define WIN_TITLE "Cub Seker"
 
-/*
-** ============================================================================
-** DIRECTION
-** Shared vocabulary: which map char the player spawned on, which side of a
-** wall a ray hit, and which texture to pull from - all four use the same
-** four values, so one enum instead of three separate sets of magic numbers.
-** ============================================================================
-*/
 typedef enum e_direction
 {
 	DIR_NORTH,
@@ -35,12 +21,6 @@ typedef enum e_direction
 	DIR_WEST
 }	t_direction;
 
-/*
-** ============================================================================
-** COLOR
-** One RGB triplet. Reused as-is for both floor_color and ceiling_color.
-** ============================================================================
-*/
 typedef struct s_color
 {
 	int	r;
@@ -48,64 +28,37 @@ typedef struct s_color
 	int	b;
 }	t_color;
 
-/*
-** ============================================================================
-** IMG
-** Wrapper around one mlx image buffer. The exact same shape is used both
-** for the window frame you draw pixels INTO every tick, and for each wall
-** texture you read pixels FROM - so one struct covers both cases.
-** ============================================================================
-*/
+typedef struct s_color_slot
+{
+	t_color	*target;
+	int		*found;
+}	t_color_slot;
+
 typedef struct s_img
 {
 	void	*img_ptr;
 	char	*addr;
-	int		bpp;			/* bits per pixel */
-	int		line_len;		/* bytes per row */
+	int		bpp;
+	int		line_len;
 	int		endian;
 	int		width;
 	int		height;
 }	t_img;
 
-/*
-** ============================================================================
-** TEXTURES
-** wall[DIR_NORTH], wall[DIR_SOUTH], wall[DIR_EAST], wall[DIR_WEST].
-** An array indexed by t_direction instead of four named fields - the
-** rendering code just does textures.wall[hit_side], no branching needed.
-** ============================================================================
-*/
 typedef struct s_textures
 {
+	char	*path[4];
 	t_img	wall[4];
 }	t_textures;
 
-/*
-** ============================================================================
-** MAP
-** The grid, kept exactly as it looks in the .cub file.
-** Rows are NOT assumed to share one width: spaces are valid map content,
-** so each row keeps its own length instead of being padded to a fixed size.
-** ============================================================================
-*/
 typedef struct s_map
 {
-	char	**grid;			/* grid[row] = one raw line of the map */
-	int		*row_len;		/* row_len[row] = length of that specific row */
-	int		height;			/* number of rows */
-	int		width;			/* length of the LONGEST row (bounding box only) */
+	char	**grid;
+	int		*row_len;
+	int		height;
+	int		width;
 }	t_map;
 
-/*
-** ============================================================================
-** PLAYER
-** Position + orientation stored as vectors, not an angle.
-** dir_x / dir_y     : unit vector, where the player currently faces.
-** plane_x / plane_y : camera plane, perpendicular to dir, controls the FOV.
-** Turning is a matrix rotation applied to both vectors - no trig call
-** needed on every single frame.
-** ============================================================================
-*/
 typedef struct s_player
 {
 	double	pos_x;
@@ -116,15 +69,13 @@ typedef struct s_player
 	double	plane_y;
 }	t_player;
 
-/*
-** ============================================================================
-** KEYS
-** Current input state, deliberately separate from t_player.
-** t_player answers "where is the player right now" (physical state).
-** t_keys answers "what is the user pressing right now" (input state).
-** The main loop reads this each tick and updates the player accordingly.
-** ============================================================================
-*/
+typedef struct s_spawn
+{
+	int		row;
+	int		column;
+	char	direction;
+}	t_spawn;
+
 typedef struct s_keys
 {
 	int	move_forward;
@@ -135,70 +86,39 @@ typedef struct s_keys
 	int	turn_right;
 }	t_keys;
 
-/*
-** ============================================================================
-** RAY
-** Everything needed to trace ONE screen column.
-** Rebuilt from scratch for every column, every frame - it never outlives a
-** single render pass and never needs to be freed.
-** ============================================================================
-*/
 typedef struct s_ray
 {
-	double	camera_x;		/* x in camera space, range [-1, 1] */
+	double	camera_x;
 	double	dir_x;
 	double	dir_y;
-
-	int		map_x;			/* current grid cell the ray is standing in */
+	int		map_x;
 	int		map_y;
-
-	double	side_dist_x;	/* distance to the first x / y grid line */
+	double	side_dist_x;
 	double	side_dist_y;
-
-	double	delta_dist_x;	/* distance between two consecutive x / y lines */
+	double	delta_dist_x;
 	double	delta_dist_y;
-
-	int		step_x;			/* +1 or -1 */
+	int		step_x;
 	int		step_y;
-
-	int		hit_side;		/* 0 = hit a vertical (x) wall, 1 = horizontal (y) */
-	double	perp_dist;		/* perpendicular distance - avoids the fisheye effect */
-
+	int		hit_side;
+	double	perp_dist;
 	int		line_height;
 	int		draw_start;
 	int		draw_end;
 }	t_ray;
 
-/*
-** ============================================================================
-** PARSER
-** Scratch space used only while reading the .cub file.
-** It never touches the render loop, and can be discarded completely once
-** the scene has been validated and copied into t_cub. Keeping it separate
-** stops leftover parsing state from leaking into the running game.
-** ============================================================================
-*/
 typedef struct s_parser
 {
-	char	*path[4];		/* indexed by t_direction: texture file paths */
-	int		found[4];		/* indexed by t_direction: duplicate detection */
-
+	char	*path[4];
+	int		found[4];
 	t_color	floor;
 	t_color	ceiling;
 	int		found_floor;
 	int		found_ceiling;
-
-	char	**raw_lines;	/* every line read from the file, unmodified */
+	char	**raw_lines;
+	int		line_capacity;
 	int		line_count;
 }	t_parser;
 
-/*
-** ============================================================================
-** MLX
-** The connection to the window/X server, plus the frame buffer that gets
-** redrawn every tick before being pushed to the window.
-** ============================================================================
-*/
 typedef struct s_mlx
 {
 	void	*mlx_ptr;
@@ -206,16 +126,6 @@ typedef struct s_mlx
 	t_img	frame;
 }	t_mlx;
 
-/*
-** ============================================================================
-** CUB
-** The single source of truth for the running game.
-** One instance lives on the stack in main(). Its address is the ONE void*
-** passed through every mlx hook (key, loop, close...); each hook casts it
-** back to (t_cub *) and reads/writes through it. Nothing lives in a
-** global variable.
-** ============================================================================
-*/
 typedef struct s_cub
 {
 	t_mlx		mlx;
@@ -227,9 +137,42 @@ typedef struct s_cub
 	t_color		ceiling_color;
 }	t_cub;
 
+/* render (render-init branch) */
+int		cub_init(t_cub *cub);
+int		mlx_sys_init(t_cub *cub);
+int		image_init(t_cub *cub);
+void	put_pixel(t_img *img, int x, int y, int color);
+void	render_test(t_img *img, int color);
 void	init_ray(t_ray *ray, t_player *player, int x);
 void	init_dda(t_ray *ray, t_player *player);
 int		is_wall(t_map *map, int x, int y);
 void	perform_dda(t_ray *ray, t_map *map);
+
+/* parser (main branch) */
+void	init_parser(t_parser *parser);
+void	init_map(t_map *map);
+void	init_cub(t_cub *cub);
+int		parser_error(const char *message);
+int		parse_cub(const char *path, t_cub *cub);
+int		open_cub_fil(const char *arg);
+int		read_cub_lines(int fd, t_parser *parser);
+int		parse_texture_line(const char *line, t_parser *parser);
+int		parse_textures(t_parser *parser);
+int		validate_texture_files(t_parser *parser);
+int		parse_color_line(const char *line, t_parser *parser);
+int		parse_colors(t_parser *parser);
+int		map_line_length(const char *line);
+int		is_valid_map_line(const char *line, int length);
+int		is_config_line(const char *line);
+int		parse_map(t_parser *parser, t_map *map);
+char	map_cell_at(t_map *map, int row, int column);
+int		is_walkable_tile(char tile);
+int		count_map_players(t_map *map);
+int		validate_map(t_map *map);
+int		transfer_parser_to_cub(t_parser *parser, t_map *map, t_cub *cub);
+void	free_raw_lines(t_parser *parser);
+void	free_texture_paths(t_parser *parser);
+void	free_map(t_map *map);
+void	free_cub_data(t_cub *cub);
 
 #endif
