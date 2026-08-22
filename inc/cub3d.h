@@ -2,6 +2,7 @@
 # define CUB3D_H
 
 # include <fcntl.h>
+#include <math.h>
 # include <stddef.h>
 # include <stdio.h>
 # include <stdlib.h>
@@ -147,6 +148,10 @@ void	init_ray(t_ray *ray, t_player *player, int x);
 void	init_dda(t_ray *ray, t_player *player);
 int		is_wall(t_map *map, int x, int y);
 void	perform_dda(t_ray *ray, t_map *map);
+void	calc_wall_dist(t_ray *ray, t_player *player);
+void	draw_vertical_line(t_img *img, int x, t_ray *ray, int color);
+void	render_frame(t_cub *cub);
+void	start_render(t_cub *cub);
 
 /* parser (main branch) */
 void	init_parser(t_parser *parser);

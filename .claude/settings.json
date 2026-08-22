@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs -I{} echo {})",
+      "Bash(git fetch *)",
+      "Bash(git ls-tree *)",
+      "Bash(git merge *)",
+      "Bash(gcc -Wall -Wextra -Werror -Iinc -Ilibft -c src/raycast.c -o /tmp/raycast.o)",
+      "Bash(gcc -Wall -Wextra -Werror -Iinc -Ilibft -c src/mlx.c -o /tmp/mlx.o)",
+      "Bash(gcc -Wall -Wextra -Werror -Iinc -Ilibft -c src/draw.c -o /tmp/draw.o)"
+    ]
+  }
+}
