@@ -35,5 +35,21 @@ void put_pixel(t_img *img, int x, int y, int color)
 
     offset = (y * img->line_len) + (x * (img->bpp / 8));
     dst = img->addr + offset;
-    *(unsigned int *)dst = color; 
+    *(unsigned int *)dst = color;
+}
+
+/*
+** Bir sütun (x) için tavan/duvar/zemin renklerini
+** draw_start ve draw_end aralığına göre yazar.
+*/
+void draw_vertical_line(t_img *img, int x, t_ray *ray, int color)
+{
+    int y;
+
+    y = ray->draw_start;
+    while (y <= ray->draw_end)
+    {
+        put_pixel(img, x, y, color);
+        y++;
+    }
 }

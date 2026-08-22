@@ -15,6 +15,12 @@ int	main(int ac, char **av)
 		free_cub_data(&cub);
 		return (1);
 	}
+	if (cub_init(&cub) == 1)
+	{
+		free_cub_data(&cub);
+		return (1);
+	}
+	start_render(&cub);
 	free_cub_data(&cub);
 	return (0);
 }
