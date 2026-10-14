@@ -17,6 +17,7 @@ SRCS = src/main.c \
 	src/parser/parser.c \
 	src/parser/parser_cleanup.c \
 	src/parser/parser_color.c \
+	src/parser/parser_error.c \
 	src/parser/parser_init.c \
 	src/parser/parser_map.c \
 	src/parser/parser_texture.c \

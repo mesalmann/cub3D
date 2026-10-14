@@ -1,6 +1,4 @@
 #include "cub3d.h"
-#include <errno.h>
-#include <string.h>
 
 static int	has_xpm_extension(const char *path)
 {
@@ -26,7 +24,6 @@ static int	is_texture_directory(const char *path)
 static int	check_texture_file(const char *path)
 {
 	int	fd;
-	int	error_number;
 
 	if (!has_xpm_extension(path))
 		return (parser_error("Texture file must have .xpm extension"));
@@ -34,11 +31,7 @@ static int	check_texture_file(const char *path)
 		return (parser_error("Texture path is a directory"));
 	fd = open(path, O_RDONLY);
 	if (fd == -1)
-	{
-		error_number = errno;
-		printf("Error\n%s: %s\n", path, strerror(error_number));
-		return (-1);
-	}
+		return (parser_errno_error(path));
 	close(fd);
 	return (0);
 }

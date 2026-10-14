@@ -24,6 +24,16 @@ static int	find_map_start(t_parser *parser)
 	return (-1);
 }
 
+static int	find_map_end(t_parser *parser, int start)
+{
+	int	end;
+
+	end = parser->line_count;
+	while (end > start && is_blank_line(parser->raw_lines[end - 1]))
+		end--;
+	return (end);
+}
+
 static int	allocate_map(t_map *map, int height)
 {
 	map->height = height;
@@ -39,7 +49,7 @@ static int	copy_map_rows(t_parser *parser, t_map *map, int start)
 	int	row;
 	int	length;
 
-	if (allocate_map(map, parser->line_count - start) == -1)
+	if (allocate_map(map, find_map_end(parser, start) - start) == -1)
 		return (-1);
 	row = 0;
 	while (row < map->height)

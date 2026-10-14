@@ -1,11 +1,5 @@
 #include "cub3d.h"
 
-int	parser_error(const char *message)
-{
-	printf("Error\n%s\n", message);
-	return (-1);
-}
-
 static void	cleanup_parse_context(t_parser *parser, t_map *map)
 {
 	free_map(map);

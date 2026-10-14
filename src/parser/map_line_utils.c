@@ -50,3 +50,13 @@ int	is_config_line(const char *line)
 		return (1);
 	return (0);
 }
+
+int	is_blank_line(const char *line)
+{
+	int	index;
+
+	index = 0;
+	while (line[index] != '\0' && ft_isspace(line[index]))
+		index++;
+	return (line[index] == '\0');
+}
