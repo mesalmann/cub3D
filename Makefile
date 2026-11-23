@@ -2,22 +2,51 @@ NAME = cub3D
 
 CC = cc
 CFLAGS = -Wall -Wextra -Werror
-CPPFLAGS = -Iinc -Ilibft -Iminilibx_mms
+
+UNAME_S := $(shell uname -s)
 
 LIBFT_DIR = libft
 LIBFT = $(LIBFT_DIR)/libft.a
 LIBFT_FILES = $(filter-out $(wildcard $(LIBFT_DIR)/ft_lst*.c), \
 	$(wildcard $(LIBFT_DIR)/*.c)) $(LIBFT_DIR)/libft.h $(LIBFT_DIR)/Makefile
 
+ifeq ($(UNAME_S),Darwin)
 MLX_DIR = minilibx_mms
 MLX_LIB = $(MLX_DIR)/libmlx.dylib
-LDFLAGS = -L$(MLX_DIR) -lmlx -lz -Wl,-rpath,@executable_path/$(MLX_DIR)
+MLX_FLAGS = -L$(MLX_DIR) -lmlx -lz -Wl,-rpath,@executable_path/$(MLX_DIR)
+PLATFORM_SRC = src/platform_mac.c
+else ifeq ($(UNAME_S),Linux)
+MLX_DIR = minilibx-linux
+MLX_LIB = $(MLX_DIR)/libmlx.a
+MLX_FLAGS = -L$(MLX_DIR) -lmlx -lXext -lX11
+PLATFORM_SRC = src/platform_linux.c
+else
+$(error Unsupported OS: $(UNAME_S))
+endif
+
+ifeq ($(filter clean fclean,$(MAKECMDGOALS)),)
+ifeq ($(wildcard $(MLX_DIR)/Makefile),)
+$(error MiniLibX not found: $(MLX_DIR)/ is missing)
+endif
+endif
+
+CPPFLAGS = -Iinc -I$(LIBFT_DIR) -I$(MLX_DIR)
+LDFLAGS = $(MLX_FLAGS) -lm
 
 SRCS = src/main.c \
 	src/mlx.c \
 	src/draw.c \
 	src/raycast.c \
 	src/render.c \
+	src/cleanup.c \
+	src/input.c \
+	src/player.c \
+	src/movement.c \
+	src/collision.c \
+	src/texture.c \
+	src/wall.c \
+	src/timing.c \
+	$(PLATFORM_SRC) \
 	src/parser/map_line_utils.c \
 	src/parser/map_validation_utils.c \
 	src/parser/parse_colors.c \
@@ -46,7 +75,7 @@ $(LIBFT): $(LIBFT_FILES)
 $(MLX_LIB):
 	$(MAKE) -C $(MLX_DIR)
 
-%.o: %.c inc/cub3d.h libft/libft.h
+%.o: %.c inc/cub3d.h inc/platform.h inc/executor.h libft/libft.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
 clean:
@@ -55,7 +84,7 @@ clean:
 
 fclean:
 	$(MAKE) -C $(LIBFT_DIR) fclean
-	$(MAKE) -C $(MLX_DIR) clean
+	@if [ -f $(MLX_LIB) ]; then $(MAKE) -C $(MLX_DIR) clean; fi
 	rm -f $(OBJS)
 	rm -f $(NAME)
 
