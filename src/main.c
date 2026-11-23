@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "executor.h"
 
 int	main(int ac, char **av)
 {
@@ -12,15 +12,15 @@ int	main(int ac, char **av)
 	init_cub(&cub);
 	if (parse_cub(av[1], &cub) == -1)
 	{
-		free_cub_data(&cub);
+		cub_destroy(&cub);
 		return (1);
 	}
-	if (cub_init(&cub) == 1)
+	if (cub_init(&cub) == 1 || load_textures(&cub) == 1)
 	{
-		free_cub_data(&cub);
+		cub_destroy(&cub);
 		return (1);
 	}
 	start_render(&cub);
-	free_cub_data(&cub);
+	cub_destroy(&cub);
 	return (0);
 }

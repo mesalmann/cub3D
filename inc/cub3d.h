@@ -2,13 +2,13 @@
 # define CUB3D_H
 
 # include <fcntl.h>
-#include <math.h>
+# include <math.h>
 # include <stddef.h>
 # include <stdio.h>
 # include <stdlib.h>
 # include <unistd.h>
 # include "libft.h"
-# include "../minilibx_mms/mlx.h"
+# include "mlx.h"
 
 # define WIN_WIDTH 1200
 # define WIN_HEIGHT 800
@@ -143,13 +143,11 @@ int		cub_init(t_cub *cub);
 int		mlx_sys_init(t_cub *cub);
 int		image_init(t_cub *cub);
 void	put_pixel(t_img *img, int x, int y, int color);
-void	render_test(t_img *img, int color);
 void	init_ray(t_ray *ray, t_player *player, int x);
 void	init_dda(t_ray *ray, t_player *player);
 int		is_wall(t_map *map, int x, int y);
 void	perform_dda(t_ray *ray, t_map *map);
 void	calc_wall_dist(t_ray *ray, t_player *player);
-void	draw_vertical_line(t_img *img, int x, t_ray *ray, int color);
 void	render_frame(t_cub *cub);
 void	start_render(t_cub *cub);
 
